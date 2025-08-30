@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from 'next/link';
@@ -84,8 +85,14 @@ export default function ReportDetailsPage() {
     const params = useParams();
     const reportId = params.id;
     const [newComment, setNewComment] = React.useState('');
-
+    const [formattedDate, setFormattedDate] = React.useState('');
     const report = mockReports.find(r => r.id === reportId);
+
+    React.useEffect(() => {
+        if (report) {
+            setFormattedDate(new Date(report.date).toLocaleString());
+        }
+    }, [report]);
 
     if (!report) {
         notFound();
@@ -154,7 +161,7 @@ export default function ReportDetailsPage() {
                             <Calendar className="mt-1 h-5 w-5 text-muted-foreground mr-3 flex-shrink-0" />
                             <div>
                                 <p className="font-semibold">Date Reported</p>
-                                <p className="text-muted-foreground">{new Date(report.date).toLocaleString()}</p>
+                                <p className="text-muted-foreground">{formattedDate || 'Loading...'}</p>
                             </div>
                         </div>
                          <div className="flex items-start">
