@@ -15,6 +15,13 @@ const ValidateContactFormInputSchema = z.object({
   name: z.string().describe('The name of the user.'),
   email: z.string().email().describe('The email address of the user.'),
   message: z.string().describe('The message from the user.'),
+  location: z.string().describe('The location of the issue.'),
+  photoDataUri: z
+    .string()
+    .optional()
+    .describe(
+      "A photo of the issue, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
 });
 export type ValidateContactFormInput = z.infer<typeof ValidateContactFormInputSchema>;
 
@@ -40,11 +47,16 @@ const validateContactFormPrompt = ai.definePrompt({
 Name: {{{name}}}
 Email: {{{email}}}
 Message: {{{message}}}
+Location: {{{location}}}
+{{#if photoDataUri}}
+Photo: {{media url=photoDataUri}}
+{{/if}}
 
 Consider these rules:
 - Name must not be empty.
 - Email must be a valid email address.
 - Message must not be empty.
+- Location must not be empty.
 
 Return a JSON object with the field \"isValid\" (true or false) and the \"errors\" array (if isValid is false).  If there are no errors, the \"errors\" field should not be present.
 `,

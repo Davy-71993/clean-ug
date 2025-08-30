@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2, Send, PartyPopper, AlertCircle } from 'lucide-react';
+import { Loader2, Send, PartyPopper, AlertCircle, FileUp, MapPin, Image as ImageIcon } from 'lucide-react';
+import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,17 +22,39 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { handleFormSubmission } from '@/app/actions';
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   email: z.string().email({ message: 'Please enter a valid email address.' }),
   message: z.string().min(10, { message: 'Please describe the issue in at least 10 characters.' }),
+  location: z.string().min(3, { message: 'Please provide a location.' }),
+  photo: z
+    .any()
+    .refine((files) => files?.length == 1, "Image is required.")
+    .refine((files) => files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
+    .refine(
+      (files) => ACCEPTED_IMAGE_TYPES.includes(files?.[0]?.type),
+      ".jpg, .jpeg, .png and .webp files are accepted."
+    )
+    .optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
 
+const fileToDataUri = (file: File) => new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+});
+
+
 export function ContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionResult, setSubmissionResult] = useState<{ success: boolean; message: string; errors?: string[] } | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -39,20 +62,43 @@ export function ContactForm() {
       name: '',
       email: '',
       message: '',
+      location: '',
     },
   });
+
+  const photoRef = form.register("photo");
 
   async function onSubmit(data: FormData) {
     setIsSubmitting(true);
     setSubmissionResult(null);
 
-    const result = await handleFormSubmission(data);
+    let photoDataUri: string | undefined = undefined;
+    if (data.photo && data.photo.length > 0) {
+        try {
+            photoDataUri = await fileToDataUri(data.photo[0]);
+        } catch (error) {
+            console.error("Error converting file to data URI", error);
+            setSubmissionResult({
+                success: false,
+                message: "There was an error processing the image.",
+                errors: ["Please try uploading the image again."],
+            });
+            setIsSubmitting(false);
+            return;
+        }
+    }
+
+    const result = await handleFormSubmission({
+      ...data,
+      photoDataUri,
+    });
     
     setSubmissionResult(result);
     setIsSubmitting(false);
 
     if (result.success) {
       form.reset();
+      setPreview(null);
     }
   }
   
@@ -63,7 +109,10 @@ export function ContactForm() {
             <PartyPopper className="w-16 h-16 mx-auto text-primary" />
             <h2 className="text-2xl font-bold mt-4">Thank You!</h2>
             <p className="text-muted-foreground mt-2">{submissionResult.message}</p>
-             <Button onClick={() => setSubmissionResult(null)} className="mt-6">Submit another report</Button>
+             <Button onClick={() => {
+                 setSubmissionResult(null)
+                 setPreview(null);
+                }} className="mt-6">Submit another report</Button>
         </CardContent>
       </Card>
     );
@@ -80,7 +129,75 @@ export function ContactForm() {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+             <FormField
+              control={form.control}
+              name="photo"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Photo of the Issue</FormLabel>
+                  <FormControl>
+                    <div className="flex items-center gap-4">
+                      <div className="w-24 h-24 rounded-md border border-dashed flex items-center justify-center bg-muted/40">
+                        {preview ? (
+                           <Image src={preview} alt="Image preview" width={96} height={96} className="rounded-md object-cover w-full h-full" />
+                        ) : (
+                          <ImageIcon className="w-10 h-10 text-muted-foreground" />
+                        )}
+                      </div>
+                      <div className="flex-1 space-y-2">
+                         <Input 
+                            type="file" 
+                            accept="image/*"
+                            {...photoRef}
+                            onChange={(e) => {
+                                field.onChange(e.target.files);
+                                if (e.target.files && e.target.files[0]) {
+                                    setPreview(URL.createObjectURL(e.target.files[0]));
+                                } else {
+                                    setPreview(null);
+                                }
+                            }}
+                            disabled={isSubmitting}
+                            className="file:text-primary file:font-semibold"
+                          />
+                        <p className="text-xs text-muted-foreground">Upload a picture of the waste. Max 5MB.</p>
+                      </div>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
+              control={form.control}
+              name="location"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Location</FormLabel>
+                   <FormControl>
+                    <div className="relative">
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input placeholder="e.g., Nakasero Market, behind the main building" className="pl-10" {...field} disabled={isSubmitting}/>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="message"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description of Issue</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Describe the issue in more detail..." className="min-h-[120px]" {...field} disabled={isSubmitting}/>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
@@ -106,19 +223,7 @@ export function ContactForm() {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="message"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description of Issue</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="Describe the issue, including location details." className="min-h-[120px]" {...field} disabled={isSubmitting}/>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            
 
             {submissionResult && !submissionResult.success && submissionResult.errors && (
               <Alert variant="destructive">
