@@ -13,13 +13,16 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Home, BarChart, LineChart, PieChart, AlertTriangle, CheckCircle, Hourglass } from 'lucide-react';
+import { Home, BarChart, LineChart, PieChart, AlertTriangle, CheckCircle, Hourglass, MessageSquare } from 'lucide-react';
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Line, LineChart as RechartsLineChart } from "recharts"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import React from 'react';
 
 const mockReports = [
   {
@@ -31,6 +34,7 @@ const mockReports = [
     photoUrl: 'https://picsum.photos/400/300',
     status: 'Pending',
     date: '2023-10-27T10:00:00Z',
+    feedback: '',
   },
   {
     id: '2',
@@ -41,6 +45,7 @@ const mockReports = [
     photoUrl: 'https://picsum.photos/400/301',
     status: 'In Progress',
     date: '2023-10-26T14:30:00Z',
+    feedback: 'Our team is on it. The area should be cleared by tomorrow morning.',
   },
   {
     id: '3',
@@ -51,6 +56,7 @@ const mockReports = [
     photoUrl: 'https://picsum.photos/400/302',
     status: 'Resolved',
     date: '2023-10-25T08:00:00Z',
+    feedback: 'Thank you for your report. The waste has been cleared and the area is now clean.',
   },
     {
     id: '4',
@@ -61,6 +67,7 @@ const mockReports = [
     photoUrl: 'https://picsum.photos/400/303',
     status: 'Pending',
     date: '2023-10-27T11:00:00Z',
+    feedback: '',
   },
 ];
 
@@ -100,7 +107,57 @@ function getStatusVariant(status: string) {
   }
 }
 
+function FeedbackModal({ report, onFeedbackSubmit }: { report: typeof mockReports[0], onFeedbackSubmit: (reportId: string, feedback: string) => void }) {
+    const [feedback, setFeedback] = React.useState(report.feedback || '');
+    const [isOpen, setIsOpen] = React.useState(false);
+
+    const handleSubmit = () => {
+        onFeedbackSubmit(report.id, feedback);
+        setIsOpen(false);
+    }
+    
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>
+                <Button variant="ghost" size="icon">
+                    <MessageSquare className="h-4 w-4" />
+                    <span className="sr-only">Provide Feedback</span>
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Feedback for Report #{report.id}</DialogTitle>
+                    <DialogDescription>
+                        Provide feedback to {report.name} regarding their report about "{report.location}".
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                    <Textarea 
+                        value={feedback}
+                        onChange={(e) => setFeedback(e.target.value)}
+                        placeholder="Type your feedback here..."
+                        rows={5}
+                    />
+                </div>
+                <DialogFooter>
+                    <Button onClick={handleSubmit}>Submit Feedback</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
 export default function AdminDashboard() {
+  const [reports, setReports] = React.useState(mockReports);
+
+  const handleFeedbackSubmit = (reportId: string, feedback: string) => {
+    setReports(prevReports => 
+        prevReports.map(report => 
+            report.id === reportId ? { ...report, feedback } : report
+        )
+    );
+  };
+
   return (
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
@@ -202,10 +259,12 @@ export default function AdminDashboard() {
                   <TableHead>Reporter</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Date</TableHead>
+                  <TableHead>Feedback</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {mockReports.map((report) => (
+                {reports.map((report) => (
                   <TableRow key={report.id}>
                     <TableCell>
                       <Image
@@ -227,6 +286,10 @@ export default function AdminDashboard() {
                       <Badge variant={getStatusVariant(report.status)}>{report.status}</Badge>
                     </TableCell>
                     <TableCell>{new Date(report.date).toLocaleDateString()}</TableCell>
+                    <TableCell className="text-muted-foreground max-w-xs">{report.feedback || 'N/A'}</TableCell>
+                    <TableCell className="text-right">
+                        <FeedbackModal report={report} onFeedbackSubmit={handleFeedbackSubmit} />
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

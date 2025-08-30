@@ -21,14 +21,16 @@ const mockUserReports = [
     photoUrl: 'https://picsum.photos/400/300',
     status: 'Pending',
     date: '2023-10-27T10:00:00Z',
+    feedback: 'We have received your report and a team will be dispatched shortly.',
   },
   {
     id: '4',
     location: 'Wandegeya, next to the university gate',
     description: 'Street vendors leaving waste on the pavement every evening.',
     photoUrl: 'https://picsum.photos/400/303',
-    status: 'Pending',
+    status: 'In Progress',
     date: '2023-10-27T11:00:00Z',
+    feedback: 'Thank you. We are looking into this recurring issue with the local vendor association.',
   },
 ];
 
@@ -76,6 +78,7 @@ export default function ResidentDashboard() {
                   <TableHead>Description</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Date</TableHead>
+                  <TableHead>Feedback from KCCA</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -97,6 +100,7 @@ export default function ResidentDashboard() {
                       <Badge variant={getStatusVariant(report.status)}>{report.status}</Badge>
                     </TableCell>
                     <TableCell>{new Date(report.date).toLocaleDateString()}</TableCell>
+                    <TableCell className="text-muted-foreground max-w-sm">{report.feedback || 'No feedback yet.'}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
