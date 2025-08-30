@@ -11,7 +11,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Home } from 'lucide-react';
+import { Home, Eye } from 'lucide-react';
 
 const mockUserReports = [
   {
@@ -75,10 +75,9 @@ export default function ResidentDashboard() {
                 <TableRow>
                   <TableHead>Photo</TableHead>
                   <TableHead>Location</TableHead>
-                  <TableHead>Description</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Date</TableHead>
-                  <TableHead>Feedback from KCCA</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -95,12 +94,16 @@ export default function ResidentDashboard() {
                       />
                     </TableCell>
                     <TableCell className="font-medium max-w-xs">{report.location}</TableCell>
-                    <TableCell className="text-muted-foreground max-w-sm">{report.description}</TableCell>
                     <TableCell>
                       <Badge variant={getStatusVariant(report.status)}>{report.status}</Badge>
                     </TableCell>
                     <TableCell>{new Date(report.date).toLocaleDateString()}</TableCell>
-                    <TableCell className="text-muted-foreground max-w-sm">{report.feedback || 'No feedback yet.'}</TableCell>
+                    <TableCell className="text-right">
+                        <Button variant="outline" size="sm">
+                          <Eye className="mr-2 h-4 w-4" />
+                          View Details
+                        </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

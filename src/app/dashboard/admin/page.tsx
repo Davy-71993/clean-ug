@@ -13,7 +13,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Home, BarChart, LineChart, PieChart, AlertTriangle, CheckCircle, Hourglass, MessageSquare } from 'lucide-react';
+import { Home, BarChart, LineChart, PieChart, AlertTriangle, CheckCircle, Hourglass, MessageSquare, Eye } from 'lucide-react';
 import {
   ChartContainer,
   ChartTooltip,
@@ -255,11 +255,9 @@ export default function AdminDashboard() {
                 <TableRow>
                   <TableHead>Photo</TableHead>
                   <TableHead>Location</TableHead>
-                  <TableHead>Description</TableHead>
                   <TableHead>Reporter</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Date</TableHead>
-                  <TableHead>Feedback</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -277,7 +275,6 @@ export default function AdminDashboard() {
                       />
                     </TableCell>
                     <TableCell className="font-medium max-w-xs">{report.location}</TableCell>
-                    <TableCell className="text-muted-foreground max-w-sm">{report.description}</TableCell>
                     <TableCell>
                         <div className="font-medium">{report.name}</div>
                         <div className="text-sm text-muted-foreground">{report.email}</div>
@@ -286,8 +283,11 @@ export default function AdminDashboard() {
                       <Badge variant={getStatusVariant(report.status)}>{report.status}</Badge>
                     </TableCell>
                     <TableCell>{new Date(report.date).toLocaleDateString()}</TableCell>
-                    <TableCell className="text-muted-foreground max-w-xs">{report.feedback || 'N/A'}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right flex items-center justify-end gap-2">
+                        <Button variant="outline" size="sm">
+                          <Eye className="mr-2 h-4 w-4" />
+                          View Details
+                        </Button>
                         <FeedbackModal report={report} onFeedbackSubmit={handleFeedbackSubmit} />
                     </TableCell>
                   </TableRow>
