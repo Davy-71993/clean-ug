@@ -88,7 +88,7 @@ export default function ResidentDashboard() {
                         width={120}
                         height={90}
                         className="rounded-md object-cover"
-                        data-ai-hint="waste garbage"
+                        data-ai-hint="waste street"
                       />
                     </TableCell>
                     <TableCell className="font-medium max-w-xs">{report.location}</TableCell>

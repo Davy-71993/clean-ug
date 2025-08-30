@@ -11,7 +11,13 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Home } from 'lucide-react';
+import { Home, BarChart, LineChart, PieChart, AlertTriangle, CheckCircle, Hourglass } from 'lucide-react';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart"
+import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Line, LineChart as RechartsLineChart } from "recharts"
 
 const mockReports = [
   {
@@ -56,6 +62,29 @@ const mockReports = [
   },
 ];
 
+const reportsByDay = [
+    { date: "Oct 24", count: 1 },
+    { date: "Oct 25", count: 2 },
+    { date: "Oct 26", count: 1 },
+    { date: "Oct 27", count: 3 },
+    { date: "Oct 28", count: 5 },
+    { date: "Oct 29", count: 4 },
+    { date: "Oct 30", count: 6 },
+]
+
+const statusCounts = {
+  pending: mockReports.filter(r => r.status === 'Pending').length,
+  inProgress: mockReports.filter(r => r.status === 'In Progress').length,
+  resolved: mockReports.filter(r => r.status === 'Resolved').length,
+}
+
+const reportStatusData = [
+  { status: "Pending", count: statusCounts.pending, fill: "hsl(var(--destructive))" },
+  { status: "In Progress", count: statusCounts.inProgress, fill: "hsl(var(--secondary-foreground))" },
+  { status: "Resolved", count: statusCounts.resolved, fill: "hsl(var(--primary))" },
+]
+
+
 function getStatusVariant(status: string) {
   switch (status) {
     case 'Pending':
@@ -85,6 +114,76 @@ export default function AdminDashboard() {
                 </Link>
             </Button>
         </header>
+
+        <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Pending Reports</CardTitle>
+                    <AlertTriangle className="h-4 w-4 text-destructive" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{statusCounts.pending}</div>
+                    <p className="text-xs text-muted-foreground">Reports needing immediate attention.</p>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">In Progress Reports</CardTitle>
+                    <Hourglass className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{statusCounts.inProgress}</div>
+                    <p className="text-xs text-muted-foreground">Reports currently being actioned.</p>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Resolved Reports</CardTitle>
+                    <CheckCircle className="h-4 w-4 text-primary" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{statusCounts.resolved}</div>
+                    <p className="text-xs text-muted-foreground">Successfully resolved reports.</p>
+                </CardContent>
+            </Card>
+        </section>
+
+        <section className="grid gap-6 md:grid-cols-2 mb-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Reports by Status</CardTitle>
+                    <CardDescription>Distribution of reports across different statuses.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ChartContainer config={{}} className="h-64 w-full">
+                         <RechartsBarChart data={reportStatusData} accessibilityLayer>
+                            <CartesianGrid vertical={false} />
+                            <XAxis dataKey="status" tickLine={false} tickMargin={10} axisLine={false} />
+                            <YAxis />
+                            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+                            <Bar dataKey="count" radius={8} />
+                        </RechartsBarChart>
+                    </ChartContainer>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Daily Report Volume</CardTitle>
+                    <CardDescription>Number of new reports submitted per day.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                   <ChartContainer config={{}} className="h-64 w-full">
+                        <RechartsLineChart data={reportsByDay} accessibilityLayer>
+                            <CartesianGrid vertical={false} />
+                            <XAxis dataKey="date" tickLine={false} tickMargin={10} axisLine={false} />
+                            <YAxis />
+                            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+                            <Line type="monotone" dataKey="count" stroke="hsl(var(--primary))" strokeWidth={2} dot={true} />
+                        </RechartsLineChart>
+                    </ChartContainer>
+                </CardContent>
+            </Card>
+        </section>
 
         <Card>
           <CardHeader>
