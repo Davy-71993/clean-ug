@@ -1,4 +1,4 @@
-import { Recycle, Trash2, Leaf } from 'lucide-react';
+import { Camera, Activity, Users } from 'lucide-react';
 import { ContactForm } from '@/components/contact-form';
 
 export default function Home() {
@@ -7,38 +7,37 @@ export default function Home() {
       <main className="w-full max-w-4xl mx-auto flex flex-col items-center gap-12 lg:gap-16">
         <header className="text-center space-y-4 animate-in fade-in-0 slide-in-from-top-8 duration-1000">
           <div className="inline-flex items-center justify-center gap-4">
-             <Recycle className="w-12 h-12 text-primary" />
              <h1 className="text-5xl md:text-6xl font-bold font-headline tracking-tight">
-               EcoForm
+               Clean-UG
              </h1>
           </div>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl">
-            Streamlining waste management for a cleaner, greener tomorrow.
-            Our platform connects you with efficient and eco-friendly disposal solutions.
+            A community-powered platform for reporting improper waste disposal in your area. 
+            Help keep Uganda clean by reporting issues directly to managing bodies like KCCA.
           </p>
         </header>
 
         <section className="w-full grid md:grid-cols-3 gap-8 text-center animate-in fade-in-0 slide-in-from-top-12 duration-1000 delay-200">
             <div className="flex flex-col items-center space-y-2">
                 <div className="p-3 bg-accent rounded-full">
-                    <Recycle className="w-8 h-8 text-accent-foreground" />
+                    <Camera className="w-8 h-8 text-accent-foreground" />
                 </div>
-                <h3 className="font-semibold text-lg">Recycle Better</h3>
-                <p className="text-sm text-muted-foreground">Learn what and how to recycle to maximize your environmental impact.</p>
+                <h3 className="font-semibold text-lg">Snap & Report</h3>
+                <p className="text-sm text-muted-foreground">Easily report improper waste disposal by uploading a photo and location. Your report goes directly to the responsible authorities.</p>
             </div>
             <div className="flex flex-col items-center space-y-2">
                 <div className="p-3 bg-accent rounded-full">
-                    <Trash2 className="w-8 h-8 text-accent-foreground" />
+                    <Activity className="w-8 h-8 text-accent-foreground" />
                 </div>
-                <h3 className="font-semibold text-lg">Reduce Waste</h3>
-                <p className="text-sm text-muted-foreground">Get tips and services to help you reduce your overall waste production.</p>
+                <h3 className="font-semibold text-lg">Track Progress</h3>
+                <p className="text-sm text-muted-foreground">Stay updated on the status of your report and see when the issue is resolved by the managing body.</p>
             </div>
             <div className="flex flex-col items-center space-y-2">
                 <div className="p-3 bg-accent rounded-full">
-                    <Leaf className="w-8 h-8 text-accent-foreground" />
+                    <Users className="w-8 h-8 text-accent-foreground" />
                 </div>
-                <h3 className="font-semibold text-lg">Live Sustainably</h3>
-                <p className="text-sm text-muted-foreground">Join a community dedicated to sustainable living and protecting our planet.</p>
+                <h3 className="font-semibold text-lg">Build a Cleaner Community</h3>
+                <p className="text-sm text-muted-foreground">Join fellow residents in making your neighborhood a cleaner and healthier place to live for everyone.</p>
             </div>
         </section>
 
@@ -47,7 +46,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="w-full max-w-4xl mx-auto text-center py-8 mt-12 animate-in fade-in-0 duration-1000 delay-600">
-        <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} EcoForm. All rights reserved.</p>
+        <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} Clean-UG. All rights reserved.</p>
       </footer>
     </div>
   );

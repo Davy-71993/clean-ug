@@ -24,7 +24,7 @@ import { handleFormSubmission } from '@/app/actions';
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   email: z.string().email({ message: 'Please enter a valid email address.' }),
-  message: z.string().min(10, { message: 'Message must be at least 10 characters.' }),
+  message: z.string().min(10, { message: 'Please describe the issue in at least 10 characters.' }),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -63,7 +63,7 @@ export function ContactForm() {
             <PartyPopper className="w-16 h-16 mx-auto text-primary" />
             <h2 className="text-2xl font-bold mt-4">Thank You!</h2>
             <p className="text-muted-foreground mt-2">{submissionResult.message}</p>
-             <Button onClick={() => setSubmissionResult(null)} className="mt-6">Send another message</Button>
+             <Button onClick={() => setSubmissionResult(null)} className="mt-6">Submit another report</Button>
         </CardContent>
       </Card>
     );
@@ -72,9 +72,9 @@ export function ContactForm() {
   return (
     <Card className="w-full max-w-lg shadow-lg">
       <CardHeader>
-        <CardTitle className="text-3xl font-bold text-center">Get in Touch</CardTitle>
+        <CardTitle className="text-3xl font-bold text-center">Report an Issue</CardTitle>
         <CardDescription className="text-center pt-2">
-          Have a question about waste management? Fill out the form below.
+          See an issue with waste disposal? Fill out the form below to report it.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -85,7 +85,7 @@ export function ContactForm() {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>Your Name</FormLabel>
                   <FormControl>
                     <Input placeholder="Your Name" {...field} disabled={isSubmitting}/>
                   </FormControl>
@@ -98,7 +98,7 @@ export function ContactForm() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>Your Email</FormLabel>
                   <FormControl>
                     <Input placeholder="your.email@example.com" {...field} disabled={isSubmitting}/>
                   </FormControl>
@@ -111,9 +111,9 @@ export function ContactForm() {
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Message</FormLabel>
+                  <FormLabel>Description of Issue</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="How can we help you today?" className="min-h-[120px]" {...field} disabled={isSubmitting}/>
+                    <Textarea placeholder="Describe the issue, including location details." className="min-h-[120px]" {...field} disabled={isSubmitting}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -140,12 +140,12 @@ export function ContactForm() {
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Submitting...
+                  Submitting Report...
                 </>
               ) : (
                 <>
                   <Send className="mr-2 h-4 w-4" />
-                  Send Message
+                  Submit Report
                 </>
               )}
             </Button>
