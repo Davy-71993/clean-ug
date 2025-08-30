@@ -1,5 +1,7 @@
-import { Camera, Activity, Users } from 'lucide-react';
+import { Camera, Activity, Users, LayoutDashboard } from 'lucide-react';
 import { ContactForm } from '@/components/contact-form';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function Home() {
   return (
@@ -17,27 +19,28 @@ export default function Home() {
           </p>
         </header>
 
-        <section className="w-full grid md:grid-cols-3 gap-8 text-center animate-in fade-in-0 slide-in-from-top-12 duration-1000 delay-200">
+        <section className="w-full grid md:grid-cols-2 gap-8 text-center animate-in fade-in-0 slide-in-from-top-12 duration-1000 delay-200">
             <div className="flex flex-col items-center space-y-2">
+                <div className="p-3 bg-accent rounded-full">
+                    <LayoutDashboard className="w-8 h-8 text-accent-foreground" />
+                </div>
+                <h3 className="font-semibold text-lg">View Dashboards</h3>
+                <p className="text-sm text-muted-foreground">Access dashboards for residents to track their reports and for managing bodies to view all submissions.</p>
+                <div className="flex gap-4 mt-2">
+                  <Button asChild>
+                    <Link href="/dashboard/resident">Resident Dashboard</Link>
+                  </Button>
+                  <Button asChild variant="secondary">
+                    <Link href="/dashboard/admin">Admin Dashboard</Link>
+                  </Button>
+                </div>
+            </div>
+             <div className="flex flex-col items-center space-y-2">
                 <div className="p-3 bg-accent rounded-full">
                     <Camera className="w-8 h-8 text-accent-foreground" />
                 </div>
                 <h3 className="font-semibold text-lg">Snap & Report</h3>
                 <p className="text-sm text-muted-foreground">Easily report improper waste disposal by uploading a photo and location. Your report goes directly to the responsible authorities.</p>
-            </div>
-            <div className="flex flex-col items-center space-y-2">
-                <div className="p-3 bg-accent rounded-full">
-                    <Activity className="w-8 h-8 text-accent-foreground" />
-                </div>
-                <h3 className="font-semibold text-lg">Track Progress</h3>
-                <p className="text-sm text-muted-foreground">Stay updated on the status of your report and see when the issue is resolved by the managing body.</p>
-            </div>
-            <div className="flex flex-col items-center space-y-2">
-                <div className="p-3 bg-accent rounded-full">
-                    <Users className="w-8 h-8 text-accent-foreground" />
-                </div>
-                <h3 className="font-semibold text-lg">Build a Cleaner Community</h3>
-                <p className="text-sm text-muted-foreground">Join fellow residents in making your neighborhood a cleaner and healthier place to live for everyone.</p>
             </div>
         </section>
 
