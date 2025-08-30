@@ -1,3 +1,5 @@
+"use client";
+
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -11,7 +13,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Home, Eye } from 'lucide-react';
+import { Home } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 const mockUserReports = [
   {
@@ -48,6 +51,12 @@ function getStatusVariant(status: string) {
 }
 
 export default function ResidentDashboard() {
+  const router = useRouter();
+
+  const handleRowClick = (reportId: string) => {
+    router.push(`/dashboard/report/${reportId}`);
+  };
+
   return (
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
@@ -77,12 +86,11 @@ export default function ResidentDashboard() {
                   <TableHead>Location</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {mockUserReports.map((report) => (
-                  <TableRow key={report.id}>
+                  <TableRow key={report.id} onClick={() => handleRowClick(report.id)} className="cursor-pointer">
                     <TableCell>
                       <Image
                         src={report.photoUrl}
@@ -98,12 +106,6 @@ export default function ResidentDashboard() {
                       <Badge variant={getStatusVariant(report.status)}>{report.status}</Badge>
                     </TableCell>
                     <TableCell>{new Date(report.date).toLocaleDateString()}</TableCell>
-                    <TableCell className="text-right">
-                        <Button variant="outline" size="sm">
-                          <Eye className="mr-2 h-4 w-4" />
-                          View Details
-                        </Button>
-                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

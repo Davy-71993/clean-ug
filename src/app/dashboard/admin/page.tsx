@@ -13,16 +13,15 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Home, BarChart, LineChart, PieChart, AlertTriangle, CheckCircle, Hourglass, MessageSquare, Eye } from 'lucide-react';
+import { Home, BarChart, LineChart, PieChart, AlertTriangle, CheckCircle, Hourglass, Trash2, Eye } from 'lucide-react';
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Line, LineChart as RechartsLineChart } from "recharts"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
 import React from 'react';
+import { useRouter } from 'next/navigation';
 
 const mockReports = [
   {
@@ -107,56 +106,20 @@ function getStatusVariant(status: string) {
   }
 }
 
-function FeedbackModal({ report, onFeedbackSubmit }: { report: typeof mockReports[0], onFeedbackSubmit: (reportId: string, feedback: string) => void }) {
-    const [feedback, setFeedback] = React.useState(report.feedback || '');
-    const [isOpen, setIsOpen] = React.useState(false);
-
-    const handleSubmit = () => {
-        onFeedbackSubmit(report.id, feedback);
-        setIsOpen(false);
-    }
-    
-    return (
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogTrigger asChild>
-                <Button variant="ghost" size="icon">
-                    <MessageSquare className="h-4 w-4" />
-                    <span className="sr-only">Provide Feedback</span>
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Feedback for Report #{report.id}</DialogTitle>
-                    <DialogDescription>
-                        Provide feedback to {report.name} regarding their report about "{report.location}".
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="py-4">
-                    <Textarea 
-                        value={feedback}
-                        onChange={(e) => setFeedback(e.target.value)}
-                        placeholder="Type your feedback here..."
-                        rows={5}
-                    />
-                </div>
-                <DialogFooter>
-                    <Button onClick={handleSubmit}>Submit Feedback</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    )
-}
-
 export default function AdminDashboard() {
   const [reports, setReports] = React.useState(mockReports);
+  const router = useRouter();
 
-  const handleFeedbackSubmit = (reportId: string, feedback: string) => {
-    setReports(prevReports => 
-        prevReports.map(report => 
-            report.id === reportId ? { ...report, feedback } : report
-        )
-    );
+  const handleRowClick = (reportId: string) => {
+    router.push(`/dashboard/report/${reportId}`);
   };
+
+  const handleDelete = (e: React.MouseEvent, reportId: string) => {
+    e.stopPropagation(); // Prevent row click event from firing
+    // Implement delete logic here
+    console.log("Deleting report:", reportId);
+    setReports(prevReports => prevReports.filter(report => report.id !== reportId));
+  }
 
   return (
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
@@ -263,7 +226,7 @@ export default function AdminDashboard() {
               </TableHeader>
               <TableBody>
                 {reports.map((report) => (
-                  <TableRow key={report.id}>
+                  <TableRow key={report.id} onClick={() => handleRowClick(report.id)} className="cursor-pointer">
                     <TableCell>
                       <Image
                         src={report.photoUrl}
@@ -283,12 +246,11 @@ export default function AdminDashboard() {
                       <Badge variant={getStatusVariant(report.status)}>{report.status}</Badge>
                     </TableCell>
                     <TableCell>{new Date(report.date).toLocaleDateString()}</TableCell>
-                    <TableCell className="text-right flex items-center justify-end gap-2">
-                        <Button variant="outline" size="sm">
-                          <Eye className="mr-2 h-4 w-4" />
-                          View Details
+                    <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" onClick={(e) => handleDelete(e, report.id)}>
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                            <span className="sr-only">Delete Report</span>
                         </Button>
-                        <FeedbackModal report={report} onFeedbackSubmit={handleFeedbackSubmit} />
                     </TableCell>
                   </TableRow>
                 ))}
