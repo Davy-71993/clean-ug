@@ -33,7 +33,7 @@ const mockReports = [
     photoUrl: 'https://picsum.photos/400/300',
     status: 'Pending',
     date: '2023-10-27T10:00:00Z',
-    feedback: '',
+    feedback: [],
   },
   {
     id: '2',
@@ -44,7 +44,10 @@ const mockReports = [
     photoUrl: 'https://picsum.photos/400/301',
     status: 'In Progress',
     date: '2023-10-26T14:30:00Z',
-    feedback: 'Our team is on it. The area should be cleared by tomorrow morning.',
+    feedback: [
+        { author: 'Admin', message: 'Our team is on it. The area should be cleared by tomorrow morning. We appreciate your patience.', timestamp: '2023-10-26T15:00:00Z', authorType: 'admin' },
+        { author: 'Jane Smith', message: 'Thank you for the quick response!', timestamp: '2023-10-26T15:05:00Z', authorType: 'resident' },
+    ],
   },
   {
     id: '3',
@@ -55,7 +58,9 @@ const mockReports = [
     photoUrl: 'https://picsum.photos/400/302',
     status: 'Resolved',
     date: '2023-10-25T08:00:00Z',
-    feedback: 'Thank you for your report. The waste has been cleared and the area is now clean.',
+    feedback: [
+        { author: 'Admin', message: 'Thank you for your report. The waste has been cleared and the area is now clean. We have also issued a warning to the responsible parties.', timestamp: '2023-10-25T09:00:00Z', authorType: 'admin' }
+    ],
   },
     {
     id: '4',
@@ -66,7 +71,9 @@ const mockReports = [
     photoUrl: 'https://picsum.photos/400/303',
     status: 'Pending',
     date: '2023-10-27T11:00:00Z',
-    feedback: '',
+    feedback: [
+        { author: 'Admin', message: 'Thank you for bringing this to our attention. We are investigating the issue and will take appropriate action.', timestamp: '2023-10-27T11:30:00Z', authorType: 'admin' }
+    ],
   },
 ];
 
