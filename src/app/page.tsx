@@ -48,9 +48,6 @@ export default function Home() {
           <ContactForm />
         </section>
       </main>
-      <footer className="w-full max-w-4xl mx-auto text-center py-8 mt-12 animate-in fade-in-0 duration-1000 delay-600">
-        <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} Clean-UG. All rights reserved.</p>
-      </footer>
     </div>
   );
 }
